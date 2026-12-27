@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   backend:
-    runs-on: ubunut-latest 
+    runs-on: ubuntu-latest 
     defaults:
       run:
         working-directory: backend 
@@ -33,7 +33,7 @@ jobs:
           DEBUG: "1"
   
   frontend:
-    runs-on: ubunut-latest
+    runs-on: ubuntu-latest
     defaults:
       run: 
         working-directory: frontend
