@@ -1,0 +1,51 @@
+apiVersion: serving.knative.dev/v1
+kind: Service 
+metadata:
+  name: notes-api 
+  annotations:
+    run.googleapis.com/invoker-iam-disabled: "true"
+spec:
+  template:
+    metadata:
+      annotations:  
+        autoscaliing.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "4"
+    spec:
+      serviceAccountName: cloud-run-deployer@notely-517621.iam.gserviceaccount.com
+      containerConcurrency: 80
+      timeoutSeconds: 60
+      containers:
+        - image: us-central1-docker.pkg.dev/notely-517621/notely-ar-repo/notes-api:IMAGE_TAG
+          ports:
+            - containerPort: 8080
+          env:
+            - name: JWT_ACCESS_MINUTES
+              value: "60"
+            - name: ALLOWED_HOSTS
+              value: ".run.app"
+            - name: "CORS_ALLOWED_ORIGINS"
+              value: "*"
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: notes-django-secret-key 
+                  key: latest 
+            - name: JWT_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: notes-jwt-secret
+                  key: latest 
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: notes-database-url 
+                  key: latest 
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi 
+          startupProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 3 
+            failureThreshold: 10
